@@ -1,0 +1,878 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+  <title>tehtyper</title>
+  <script type="text/javascript" src="http://ajax.googleapis.com/ajax/libs/jquery/1.8.1/jquery.min.js"></script>
+</head>
+<style type="text/css">
+  body {
+    background-color:black;
+    font-family: Impact, Charcoal;
+  }
+  div#game-elements {
+    float:left;
+  }
+  div#game-elements canvas {
+    background-color:rgb(83, 83, 83);
+    border:2px solid black;
+    border-radius:8px;
+    float:left;
+   }
+  #side-panel {
+    float:left;
+    min-width:100px;
+  }
+  #wordlist {
+    border: 1px solid black;
+    border-bottom: none;
+    height:300px;
+    overflow:auto;
+  }
+  #side-panel,#wordlist {
+    text-align:center;
+    padding:5px;
+    color:white;
+    background-color:rgb(29, 29, 29);
+    border-radius:8px;
+  }
+  #wordlist h3 {
+    margin:0px;
+    font-weight:400;
+  }
+  .title {
+    margin:10px;
+    color:rgb(190, 126, 83);
+  }
+  #wordlist ul{
+    list-style: none;
+    padding-left:0px;
+    color:white;
+    text-decoration:line-through;
+  }
+  #wordlist li{
+    display:none;
+    color:rgb(197, 192, 76);
+    font-size:14px;
+    font-weight:600;
+    font-family: Lucida Sans Typewriter;
+  }
+  #side-panel dl {
+    margin:0px 0px 10px 0px;
+    padding:3px;
+    text-align:center;
+    font-size:11px;
+    background-color:rgb(83, 83, 83);
+    border-radius:8px;
+  }
+  #side-panel dt {
+    color:black;
+  }
+  #side-panel dd {
+    color:rgb(190, 126, 83);
+    margin-left:0px;
+  }
+  #format-score {
+    float:left;
+    width:40%;
+  }
+  .score-part {
+    outline: 1px dotted rgb(167, 167, 60);
+  }
+  #console-container {
+    clear:both;
+  }
+  #controller {
+    font-family: Candara;
+    font-size:10px;
+    margin:10px;
+    width:450px;
+    color:rgb(197, 192, 76);
+  }
+  #controller span{
+    margin:1px;
+    padding:2px 5px;
+    background-color:rgb(56, 54, 50);
+    border:1px solid rgb(67, 138, 73);
+  }
+  .key-row {
+    width:700px;
+    margin:7px;
+    text-align: center;
+  }
+  .key-highlight {
+    color:rgb(151, 101, 0) !important;
+    background-color:rgb(67, 138, 73) !important;
+  }
+  #game-summary {
+    display: none;
+  }
+  #summary-table {
+    padding:2px;
+    border:1px solid rgb(190, 126, 83);
+    background-color:white;
+    border-radius:8px;
+  }
+  #summary-table td {
+    color:rgb(190, 126, 83);
+    text-align: center;
+    padding: 1px 2px;
+  }
+  #summary-table th {
+    letter-spacing: 1px;
+    font-weight: 500;
+    padding:5px 10px;
+  }
+  #summary-table tr:last-child {
+    background-color: whitesmoke;
+    outline: 1px dotted black;
+  }
+  .summary-word {
+    color:rgb(2, 179, 87) !important;
+    text-align: left !important;
+  }
+  ::-webkit-scrollbar {
+    width: 12px;
+  }
+  ::-webkit-scrollbar-thumb {
+    -webkit-box-shadow: inset 0 0 6px rgb(63, 62, 62);
+  }
+  input#console {
+    z-index:2;
+    margin:10px 0px 10px 12px;
+    width:860px;
+    height:30px;
+    background-color:rgb(37, 37, 37);
+    color:rgb(197, 192, 76);
+    font-size:23px;
+    letter-spacing:1px;
+    border-radius:8px;
+    text-indent:10px;
+  }
+  label#api-key-input-label {
+    color:rgb(197, 192, 76);
+    font-size:11px;
+    letter-spacing:1px;
+  }
+  input#api-key-input {
+    z-index:2;
+    margin:10px 0px 10px 12px;
+    width: 300px;
+    height:30px;
+    background-color:rgb(37, 37, 37);
+    color:rgb(197, 192, 76);
+    font-size:11px;
+    letter-spacing:1px;
+    border-radius:8px;
+    text-indent:10px;
+  }
+  button#api-key-button {
+    z-index:2;
+    margin:10px 0px 10px 12px;
+    width: 200px;
+    height:30px;
+    background-color:rgb(37, 37, 37);
+    color:rgb(197, 192, 76);
+    font-size:11px;
+    letter-spacing:1px;
+    border-radius:8px;
+    text-indent:10px;
+  }
+  a#api-key-link {
+    color: #959595;
+  }
+  a#api-key-link:visited {
+    color: #959595;
+  }
+  div#key-container {
+    padding-left: 25px; 
+  }
+</style>
+<body>
+
+<div id="container">
+  <div id="content">
+
+    <div id="key-container">
+      <label id="api-key-input-label">Worknik API Key:</label>
+      <input id="api-key-input" type="text" placeholder="Worknik API Key" />
+      <button id="api-key-button">Use Key</button>
+      <a id="api-key-link" href="https://wordnik.com/" target="_blank">Get Key</a>
+    </div>
+
+    <div id="game-elements">
+      <canvas id="canvas" width="750" height="500"></canvas>
+
+      <div id="side-panel">
+        <h3 class="title">tehtyper</h3>
+        <dl>
+          <div class="score-part">
+            <dt>Total Score</dt>
+              <dd id="score">0</dd>
+            <dt>Last Word Score</dt>
+              <dd id="lastword">0</dd>
+          </div>
+          <div id="format-score" class="score-part">
+            <dt>WPM</dt>
+              <dd id="wpm">0</dd>
+            <dt>CPM</dt>
+              <dd id="cpm">0</dd>
+          </div>
+          <div class="score-part">
+            <dt>Accuracy</dt>
+              <dd id="accuracy">0</dd>
+            <dt>Mistakes</dt>
+              <dd id="mistake">0</dd>
+          </div>
+        </dl>
+        <div id="wordlist" style="display:none;">
+          <h3>Word List</h3>
+          <ul></ul>
+        </div>
+      </div>
+      <div id="console-container">
+        <input type="text" id="console" tabindex="1">
+      </div>
+      <div id="controller">
+        <div id="keyboard">
+          <div class="key-row">
+            <span ref="49">1</span><span ref="50">2</span><span ref="51">3</span><span ref="52">4</span><span ref="53">5</span>
+            <span ref="54">6</span><span ref="55">7</span><span ref="56">8</span><span ref="57">9</span><span ref="48">0</span>
+            <span ref="189">&nbsp;-&nbsp;</span>
+            <span ref="8">Backspace</span>
+          </div>
+          <div class="key-row">
+            <span ref="9">&nbsp;&nbsp;Tab&nbsp;&nbsp;</span>
+            <span ref="113">Q</span><span ref="119">W</span><span ref="101">E</span><span ref="114">R</span><span ref="116">T</span><span ref="121">Y</span><span ref="117">U</span><span ref="105">I</span><span ref="111">O</span><span ref="112">P</span>
+            <span ref="46">&nbsp;Del&nbsp;</span>
+          </div>
+          <div class="key-row">
+            <span ref="20">Caps</span>
+            <span ref="97">A</span><span ref="115">S</span><span ref="100">D</span><span ref="102">F</span><span ref="103">G</span><span ref="104">H</span><span ref="106">J</span><span ref="107">K</span><span ref="108">L</span>
+            <span ref="13">Enter</span>
+          </div>
+          <div class="key-row">
+            <span ref="16">&nbsp;&nbsp;Shift&nbsp;&nbsp;</span>
+            <span ref="122">Z</span><span ref="120">X</span><span ref="99">C</span><span ref="118">V</span><span ref="98">B</span><span ref="110">N</span><span ref="109">M</span>
+            <span ref="16">&nbsp;&nbsp;Shift&nbsp;&nbsp;</span>
+          </div>
+          <div class="key-row">
+            <span ref="32">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Space&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="clear:both;"></div>
+
+    <div id="game-summary">
+      <table id="summary-table">
+        <tr>
+          <th>Word</th>
+          <th>&rArr;</th>
+          <th>Score</th>
+          <th>Word Score</th>
+          <th>WPM</th>
+          <th>CPM</th>
+          <th>Mistakes</th>
+          <th>Accuracy</th>
+        </tr>
+      </table>
+    </div>
+
+  </div>
+</div>
+<script type="application/javascript">
+
+// Game container obj
+var Game = {
+  /*
+  * Game settings
+  */
+  settings: {
+    board: {
+      dimension:{
+        height: 500,
+        width: 750,
+        padding: 2
+      },
+      colors:{
+        default: 'rgb(0, 0, 0)', // default
+        stroke: 'rgb(0, 0, 0)' // stroke default
+      },
+      text:{
+        font: '30px Impact, Charcoal',
+        stroke: false
+      }
+    },
+    score_points: {
+      character_pt: 2,
+      char_mistake_pt: 1,
+      perfect_x: 4,
+      fail_x: 2
+    },
+    randwords_config:{
+      api:{
+        service: 'randomWords',
+        endpoint: 'http://api.wordnik.com:80/v4/words.json/',
+      },
+      query_details:{
+        api_key: '', //string
+        hasDictionaryDef: 'false', // string
+        //includePartOfSpeech: , // string
+        //excludePartOfSpeech:, // string
+        //minCorpusCount:, // int
+        //maxCorpusCount:, // int
+        minDictionaryCount: 1, // int
+        maxDictionaryCount: -1, // int
+        minLength: 4, // int
+        maxLength: -1, // int
+        //sortBy:, // string
+        //sortOrder:, // string
+        limit: 25// int
+      },
+      error_tolerance: 10
+    },
+    word_config:{
+     api:{
+       service: 'randomWord',
+       endpoint: 'http://api.wordnik.com:80/v4/words.json/',
+     },
+     query_details:{
+       api_key: '', //string
+       hasDictionaryDef: 'false', // string
+       //includePartOfSpeech: , // string
+       //excludePartOfSpeech:, // string
+       //minCorpusCount:, // int
+       //maxCorpusCount:, // int
+       minDictionaryCount: 1, // int
+       maxDictionaryCount: -1, // int
+       minLength: 4, // int
+       maxLength: -1 // int
+     }
+    }
+  },
+  /*
+  * init method
+  */
+  init: function(ctx){
+    word_list = [];
+    completed_word_list = [];
+    score_items = {}
+    game_phase = {
+      intro: false,
+      main: false,
+      end: false
+    };
+    game_interval = false;
+    game_state = false;
+    game_time = false;
+
+    var settings = this.settings;
+
+    // Call api to get words for the game
+    if (settings.randwords_config.query_details.api_key) {
+      this._apiRequest(settings.randwords_config.api, settings.randwords_config['query_details'], true);
+    }
+    
+    // Start game intro...
+    this.gameIntro(ctx);
+
+    return;
+    //return this.board_logic;
+  },
+  /*
+  * gameIntro method
+  * The introduction to the game.
+  */
+  gameIntro: function(ctx){
+    var settings_board = this.settings.board.dimension;
+
+    // Update phase - intro
+    game_phase.intro = true;
+
+    // Write the intro text to the canvas
+    this._drawMessage({
+      ctx: ctx,
+      msg: 'Welcome to tehtyper, typing game.',
+      xcoord: (settings_board.width * .11),
+      ycoord: (settings_board.height * .2),
+      font: '40px Impact, Charcoal',
+      color: 'rgb(192, 150, 44)',
+      stroke: true
+    });
+
+    this._drawMessage({
+      ctx: ctx,
+      msg: 'Game:   Type the words as they appear.',
+      xcoord: (settings_board.width * .16),
+      ycoord: (settings_board.height * .58)
+    });
+
+    this._drawMessage({
+      ctx: ctx,
+      msg: 'The game will have a pool of ' + this.settings.randwords_config.query_details.limit + ' words.',
+      xcoord: (settings_board.width * .16),
+      ycoord: (settings_board.height * .65),
+      color: 'rgb(190, 126, 83)'
+    });
+
+    this._drawMessage({
+      ctx: ctx,
+      msg: 'Click canvas. Hit "Shift + Enter" to begin.',
+      xcoord: (settings_board.width * .16),
+      ycoord: (settings_board.height * .85),
+      font: '30px Impact, Charcoal',
+      color: 'rgb(243, 243, 243)'
+    });
+
+    return;
+  },
+  /*
+  * startGame method
+  * The main game method.
+  */
+  startGame: function(ctx){
+    var self = this;
+    var settings = this.settings;
+    var settings_board = this.settings.board.dimension;
+
+    // Update phase - main
+    game_phase.intro = false;
+    game_phase.main = true;
+
+    // Grab timestamp when the game started
+    game_time = new Date().getTime();
+
+    // Clear the board
+    ctx.clearRect(0, 0, settings_board.width, settings_board.height);
+
+    // Write FIGHT message
+    self._drawMessage({
+      ctx: ctx,
+      msg: 'Ready...  TYPE!!!',
+      xcoord: (settings_board.width * .28),
+      ycoord: (settings_board.height * .15),
+      font: '50px Impact, Charcoal',
+      color: 'rgb(190, 126, 83)',
+      stroke: true
+    });
+
+    // Delay 2 seconds and begin the game
+    window.setTimeout(function(){
+      ctx.clearRect(0, 0, settings_board.width, settings_board.height);
+
+      score_items = {
+        score: 0,
+        lastword: 0,
+        wpm: 0,
+        cpm: 0,
+        mistake: 0,
+        accuracy: 0
+      }
+
+      game_state = true;
+
+    }, 5000);
+
+    // Start printing words to the canvas on interval
+    game_interval = window.setInterval(function(){
+      if (game_state) {
+        var word_count = (typeof word_list !== 'undefined') ? word_list.length : 0;
+
+        if(word_count > 0){
+          var text_height = 30;
+          var random_index = self._getRandomInt(0, word_count - 1);
+          var random_height = self._getRandomInt(text_height, settings_board.height);
+          var random_width = self._getRandomInt(5, (settings_board.width * .70));;
+
+          // Print a random word at a random location on the board
+          if(typeof word_list[random_index] !== 'undefined'){
+            self._drawMessage({
+              ctx: ctx,
+              msg: word_list[random_index],
+              xcoord: random_width,
+              ycoord: random_height,
+              font: text_height +'px Lucida Sans Typewriter',
+              color: 'rgb(2, 179, 87)'
+            });
+          }
+        }
+
+        game_state = true;
+      }
+    }, 500);
+
+    return;
+  },
+    /*
+    * endGame method
+    * The end game method.
+    */
+    endGame: function(ctx){
+      var self = this;
+      var settings = this.settings;
+      var settings_board = this.settings.board.dimension;
+
+      // Update phase - end
+      game_phase.main = false;
+      game_phase.end = true;
+
+      this._drawMessage({
+        ctx: ctx,
+        msg: 'Finished!',
+        xcoord: (settings_board.width * .38),
+        ycoord: (settings_board.height * .3),
+        font: '50px Impact, Charcoal',
+        color: 'rgb(190, 126, 83)',
+        stroke: true
+      });
+
+      this._drawMessage({
+        ctx: ctx,
+        msg: 'Your Final Results:',
+        xcoord: (settings_board.width * .16),
+        ycoord: (settings_board.height * .5),
+        font: '30px Impact, Charcoal',
+        color: 'rgb(243, 243, 243)'
+      });
+
+      this._drawMessage({
+        ctx: ctx,
+        msg: 'Click here to see your summary report!',
+        xcoord: (settings_board.width * .08),
+        ycoord: (settings_board.height * .88),
+        font: '40px Impact, Charcoal',
+        color: 'rgb(192, 150, 44)',
+        stroke: true
+      });
+
+      // Print score on canvas
+      if (typeof score_items !== 'undefined') {
+        var heightx = .44;
+        for(var score_i in score_items){
+          if(score_items.hasOwnProperty(score_i)
+            && score_i !== 'lastword'){
+            heightx += .06;
+            this._drawMessage({
+              ctx: ctx,
+              msg: score_i + ' : ' + score_items[score_i],
+              xcoord: (settings_board.width * .5),
+              ycoord: (settings_board.height * heightx)
+            });
+          }
+        }
+      }
+
+      // Clear the interval from the main game loop
+      if (typeof game_interval !== 'undefined') {
+        clearInterval(game_interval);
+      }
+
+      return true;
+    },
+  checkInput: function(ctx, input){
+    var settings_board = this.settings.board.dimension;
+
+    if (typeof word_list !== 'undefined'
+      && word_list.indexOf(input) !== -1) {
+      // Remove the word from the active word list
+      // Throw it into the completed word list
+      var removed_word = word_list.splice(word_list.indexOf(input), 1);
+      completed_word_list.push(removed_word[0]);
+
+      // Resume game state
+      game_state = true;
+
+      // Clear the game board
+      ctx.clearRect(0, 0, settings_board.width, settings_board.height);
+
+      return true;
+    }
+
+    return false;
+  },
+  updateScores: function(ctx, input, num_mistakes, fail_attempts, last_timestamp, total_char_count){
+    var timestamp_now = new Date().getTime();
+    var settings_score = this.settings.score_points;
+
+    // Get the elapsed time the user took to submit the word_scord - one decimal place
+    var word_time = Math.round(((timestamp_now - last_timestamp) / 1000) * 10) / 10;
+
+    // Compute the scores for the word that was last submitted
+    var word_score = input.length * settings_score.character_pt;
+    var mistakes_score = (num_mistakes * settings_score.char_mistake_pt) + (fail_attempts * settings_score.fail_x);
+    // If perfect accuracy, give multiplier bonus
+    if (mistakes_score === 0){
+      word_score *= settings_score.perfect_x;
+    }
+
+    // Deduct the mistakes
+    // or give 1 point if sum was 0 or below
+    word_score -= mistakes_score;
+    if (word_score <= 0) word_score = 1;
+
+    // Compute bonus for time elapsed
+    var multi = '(time x1)';
+    if (word_time > 0 && word_time <= 3){
+      word_score *= 5;
+      multi = '(time x5)';
+    } else if (word_time > 3 && word_time <= 4.25){
+      word_score *= 4;
+      multi = '(time x4)';
+    } else if (word_time > 4.25 && word_time <= 5.5){
+      word_score *= 3;
+      multi = '(time x3)';
+    } else if (word_time > 5.5 && word_time <= 6.75){
+      word_score *= 2;
+      multi = '(time x2)';
+    }
+
+    // Compute the wpm and cpm denominator (minutes)
+    var minutes_denom = ((timestamp_now - game_time) / 1000) / 60;
+
+    // Update the scores
+    score_items.score += word_score;
+    score_items.lastword = word_score + ' ' + multi;
+    score_items.wpm = Math.ceil((total_char_count / 5) / minutes_denom);
+    score_items.cpm = Math.ceil(total_char_count / minutes_denom);
+    score_items.mistake += num_mistakes + fail_attempts;
+    if (total_char_count > 0) {
+      score_items.accuracy = Math.round(((total_char_count / (total_char_count + score_items.mistake)) * 100) * 10) / 10 + '%'
+    }
+
+    return;
+  },
+  /*
+  * Draw a message on the board.
+  */
+  _drawMessage: function(text_obj){
+    var settings = this.settings;
+    var stroke = (typeof text_obj.stroke !== 'undefined') ? text_obj.stroke : settings.board.text.stroke;
+    var font = (typeof text_obj.font !== 'undefined') ? text_obj.font : settings.board.text.font;
+    var color = (typeof text_obj.color !== 'undefined') ? text_obj.color : settings.board.colors.default;
+    var ctx = (typeof text_obj.ctx !== 'undefined') ? text_obj.ctx : false;
+    var msg = (typeof text_obj.msg !== 'undefined') ? text_obj.msg : false;
+    var x = (typeof text_obj.xcoord !== 'undefined') ? text_obj.xcoord : false;
+    var y = (typeof text_obj.ycoord !== 'undefined') ? text_obj.ycoord : false;
+
+    // If no xcoord, ycoord, message, or canvas context was not passed return false
+    if (x === false || y === false || msg === false || ctx === false) return false;
+
+    // Write the message on the canvas
+    ctx.font = font;
+    ctx.fillStyle = color;
+    if (stroke) ctx.strokeStyle = settings.board.colors.stroke;
+    ctx.fillText(msg,x,y);
+    if (stroke) ctx.strokeText(msg,x,y);
+
+    return;
+  },
+  /*
+  * Make ajax word api request
+  */
+  _apiRequest: function(api, request, tolerance){
+    var self = this;
+    var settings = this.settings;
+    var use_tolerance = tolerance || false;
+
+    // Add in the error tolerance to request more words than the set limit
+    // This gives us additional words we can use if a few do no pass validation
+    if (use_tolerance) request.limit += settings.randwords_config['error_tolerance'];
+    var ajax = $.ajax({
+      url: api.endpoint + api.service,
+      data: request,
+    });
+    if (use_tolerance) request.limit -= settings.randwords_config['error_tolerance'];
+
+    ajax.done(function(data){
+      if(typeof data === 'object'
+        && data.length > 1){
+        for(var prop in data){
+          if(data.hasOwnProperty(prop)
+            && typeof data[prop].word !== 'undefined'){
+            // Run validation against the resulting words
+            if(self._checkStr(data[prop].word)){
+              // Push our valid word into the word list
+              word_list.push(data[prop].word);
+            }
+          }
+        }
+        // Remove excess words from the list to match the set limit
+        if(word_list.length > 1
+          && typeof settings.randwords_config.query_details['limit'] !== 'undefined'){
+          word_list.splice(settings.randwords_config.query_details['limit']);
+        }
+      }
+
+      return;
+    });
+
+    ajax.fail(function(data, status){
+      game_phase.intro = false;
+      alert('There were errors in gathering word data from the remote service. Please try to reload the game in your browser.');
+      return false;
+    });
+
+    return false;
+  },
+  _checkStr: function(str) {
+    return /^[- a-zA-Z1-9]+$/.test(str);
+  },
+  _getRandomInt: function(min, max){
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+};
+
+// Initialize a new game after DOM ready
+(function($){
+  var url = new URL(window.location.href);
+  var param_key = url.searchParams.get('key');
+
+  // Check for api key
+  var btn = document.getElementById('api-key-button');
+  var key_input = document.getElementById('api-key-input');
+  if (param_key) key_input.value = param_key;
+
+  // Attach button event listener to load key
+  btn.addEventListener('click', function() {
+    if (!param_key && !key_input.value) return alert('Please insert Worknik API key.');
+
+    if (key_input.value) {
+      url.searchParams.set('key', key_input.value);
+      window.history.replaceState(null, '', url.toString());
+      return window.location.reload();
+    }
+  });
+
+  // Set key for use
+  Game.settings.word_config.query_details.api_key = param_key;
+  Game.settings.randwords_config.query_details.api_key = param_key;
+
+  // Setup canvas
+  var canvas = document.getElementById('canvas');
+  if (canvas.getContext) {
+    // Set 2d context
+    var ctx = canvas.getContext("2d");
+    // Create new game
+    Game.init(ctx);
+  }
+
+  // Focus the input on game load
+  var input_console = $('input#console');
+  input_console.focus();
+  // Focus the input when clicking canvas
+  $('canvas').on('click', function(){
+    input_console.focus();
+  });
+
+  // Handle key presses in the input_console
+  var keyboard_keys = $('#keyboard span');
+  var keyboard_shift_key = false;
+  var mistakes_counter = 0;
+  var fail_counter = 0;
+  var total_char_count = 0;
+  var timestamp = 0;
+  input_console.on('keydown', function(e){
+    // Activate on-screen keyboard and keypress
+    var key_check = $('#keyboard span[ref="' + e.keyCode + '"]');
+    // If a capital letter is detects...
+    if (e.keyCode >= 65 && e.keyCode <= 90) {
+      key_check = $('#keyboard span[ref="' + (e.keyCode + 32) + '"]');
+    }
+    // Add the on-sceen key press and remove after a short delay
+    if (key_check.length) {
+      key_check.addClass('key-highlight');
+      window.setTimeout(function(){
+        key_check.removeClass('key-highlight');
+      }, 800);
+    }
+
+    // If user makes a mistake during the main phase, record it
+    //  backspace(8) or delete(46)
+    if((e.keyCode == 8 || e.keyCode == 46)
+      && game_phase.main === true) mistakes_counter++;
+
+    // Return if key is not enter(13)
+    if(e.keyCode != 13) return;
+
+    // If we are in Intro phase, start the main phase
+    if(e.shiftKey && game_phase.intro === true) {
+      Game.startGame(ctx);
+      $('#wordlist').slideDown('slow');
+
+      // Update the timestamp when the game starts
+      timestamp = new Date().getTime();
+    }
+
+    var wordlist = $('#wordlist ul');
+    var user_input = input_console.val();
+    var report_tbl_str = '';
+    user_input = user_input.trim();
+    if(user_input.length !== 0){
+      // Need to save total character count - good and bad submissions
+      total_char_count += user_input.length;
+
+      var input_chk = Game.checkInput(ctx, user_input);
+
+      // If the user submitted a fail attempt increase fail counter
+      if (!input_chk) {
+        fail_counter++;
+      }
+      if (input_chk) {
+        // Compute score items and then update board
+        Game.updateScores(ctx, user_input, mistakes_counter, fail_counter, timestamp, total_char_count);
+
+        mistakes_counter = 0; // Reset mistakes counter
+        fail_counter = 0; // Reset the fail counter
+
+        if(typeof score_items !== 'undefined'){
+          report_tbl_str = '<tr><td class="summary-word" colspan="2">' + user_input + '</td>';
+          for(var score_i in score_items){
+            var check_ele = $('#' + score_i);
+            if(score_items.hasOwnProperty(score_i)
+              && check_ele){
+              // Add score elements to the board
+              check_ele.empty().append(score_items[score_i]);
+
+              // Create the table row for the history table
+              report_tbl_str += '<td> ' + score_items[score_i] + '</td>';
+            }
+          }
+          report_tbl_str += '</tr>';
+        }
+
+        // Update the wordlist of completed words
+        wordlist.prepend('<li>' + user_input + '</li>');
+        $('#wordlist li').slideDown('slow');
+
+        // Add on the table row string to the history table
+        $('#summary-table').append(report_tbl_str);
+
+        // Update the time stamp after a successful submission
+        timestamp = new Date().getTime();
+
+        // When wordlist is empty, the game is over
+        if (word_list.length === 0) {
+          // End the game
+          Game.endGame(ctx);
+
+          $('#game-summary').show();
+
+          // Unbind canvas, rebind for anchor to summary
+          $('canvas').off();
+          $('body').on('click', 'canvas', function(){
+            document.getElementById('summary-table').scrollIntoView(true);
+          });
+        }
+      }
+
+      // Clear the user console
+      input_console.attr('value', '');
+    }
+  });
+
+})(jQuery);
+
+</script>
+</body>
+</html>
